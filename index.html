@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RSVP — Buffet Elegance</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:  #f5f0e8;
+      --dark:   #1a1208;
+      --gold:   #c9a84c;
+      --wine:   #6b2737;
+      --text:   #3a2e1a;
+      --muted:  #8a7a60;
+      --green:  #2e6635;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--text);
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        radial-gradient(ellipse 80% 60% at 70% 10%, rgba(201,168,76,.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 10% 80%, rgba(107,39,55,.08) 0%, transparent 55%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* HERO */
+    .hero {
+      position: relative; min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 60px 24px; z-index: 1;
+    }
+    .ornament {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem; letter-spacing: .35em;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 18px; opacity: 0;
+      animation: fadeUp .8s ease forwards .2s;
+    }
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif; font-weight: 300;
+      font-size: clamp(3rem, 8vw, 6.5rem); line-height: 1.05;
+      color: var(--dark); opacity: 0;
+      animation: fadeUp .9s ease forwards .45s;
+    }
+    .hero-title em { font-style: italic; color: var(--wine); }
+    .divider {
+      display: flex; align-items: center; gap: 16px;
+      margin: 28px auto; width: min(340px, 90%);
+      opacity: 0; animation: fadeUp .8s ease forwards .65s;
+    }
+    .divider-line { flex: 1; height: 1px; background: var(--gold); opacity: .5; }
+    .divider-diamond { width: 8px; height: 8px; background: var(--gold); transform: rotate(45deg); flex-shrink: 0; }
+    .hero-details { opacity: 0; animation: fadeUp .8s ease forwards .85s; }
+    .hero-details p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.1rem, 2.5vw, 1.4rem); font-weight: 400;
+      letter-spacing: .06em; color: var(--text); margin: 6px 0;
+    }
+    .hero-details .highlight { color: var(--gold); font-style: italic; }
+    .cta-btn {
+      display: inline-block; margin-top: 42px; padding: 16px 48px;
+      background: var(--dark); color: var(--cream);
+      font-family: 'Jost', sans-serif; font-size: .8rem;
+      font-weight: 500; letter-spacing: .25em; text-transform: uppercase;
+      text-decoration: none; border: 1px solid var(--dark); cursor: pointer;
+      transition: background .3s, color .3s;
+      opacity: 0; animation: fadeUp .8s ease forwards 1.05s;
+    }
+    .cta-btn:hover { background: transparent; color: var(--dark); }
+
+    /* SECTIONS */
+    section {
+      position: relative; z-index: 1;
+      max-width: 720px; margin: 0 auto; padding: 80px 24px;
+    }
+    .section-label { font-size: .7rem; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 300;
+      color: var(--dark); line-height: 1.15; margin-bottom: 32px;
+    }
+
+    /* INFO CARDS */
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin-top: 40px; }
+    .info-card {
+      background: #fff; border: 1px solid rgba(201,168,76,.25);
+      padding: 28px 24px; text-align: center; position: relative;
+    }
+    .info-card::before {
+      content: ''; position: absolute; top: 0; left: 50%;
+      transform: translateX(-50%); width: 40px; height: 2px; background: var(--gold);
+    }
+    .info-card .icon { font-size: 1.5rem; margin-bottom: 10px; }
+    .info-card .label { font-size: .65rem; letter-spacing: .25em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .info-card .value { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-weight: 400; color: var(--dark); line-height: 1.3; }
+
+    /* FORM */
+    .form-wrap { background: #fff; border: 1px solid rgba(201,168,76,.2); padding: 48px; }
+    .field { margin-bottom: 28px; }
+    .field label { display: block; font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%; background: var(--cream); border: 1px solid rgba(201,168,76,.3);
+      padding: 14px 16px; font-family: 'Jost', sans-serif; font-size: .95rem;
+      font-weight: 300; color: var(--dark); outline: none;
+      transition: border-color .2s; appearance: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--gold); }
+    .field textarea { resize: vertical; min-height: 100px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .radio-group { display: flex; gap: 16px; flex-wrap: wrap; }
+    .radio-option { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .radio-option input[type=radio] { accent-color: var(--gold); width: 16px; height: 16px; cursor: pointer; }
+    .radio-option span { font-size: .9rem; }
+
+    /* CRIANÇAS */
+    .children-list { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+    .child-row { display: grid; grid-template-columns: 1fr 110px 36px; gap: 10px; align-items: center; }
+    .child-row input {
+      background: var(--cream); border: 1px solid rgba(201,168,76,.3);
+      padding: 10px 14px; font-family: 'Jost', sans-serif; font-size: .88rem;
+      color: var(--dark); outline: none; width: 100%;
+    }
+    .child-row input:focus { border-color: var(--gold); }
+    .btn-remove-child {
+      background: none; border: 1px solid rgba(180,40,40,.3); color: #a33;
+      width: 36px; height: 36px; cursor: pointer; font-size: 1.1rem;
+      transition: background .2s; display: flex; align-items: center; justify-content: center;
+    }
+    .btn-remove-child:hover { background: rgba(180,40,40,.1); }
+    .btn-add-child {
+      margin-top: 10px; background: none; border: 1px dashed rgba(201,168,76,.5);
+      color: var(--gold); padding: 10px 20px; font-family: 'Jost', sans-serif;
+      font-size: .72rem; letter-spacing: .15em; text-transform: uppercase;
+      cursor: pointer; transition: background .2s;
+    }
+    .btn-add-child:hover { background: rgba(201,168,76,.08); }
+
+    .submit-btn {
+      width: 100%; padding: 18px; background: var(--dark); color: var(--cream);
+      border: none; font-family: 'Jost', sans-serif; font-size: .8rem;
+      font-weight: 500; letter-spacing: .25em; text-transform: uppercase;
+      cursor: pointer; transition: background .3s, transform .15s;
+    }
+    .submit-btn:hover { background: var(--wine); }
+    .submit-btn:active { transform: scale(.99); }
+
+    /* SUCCESS */
+    #success-section { display: none; text-align: center; padding: 80px 24px; }
+    #success-section.visible { display: block; }
+    .success-card { background: #fff; border: 1px solid rgba(201,168,76,.3); padding: 56px 40px; max-width: 600px; margin: 0 auto; }
+    .success-icon { font-size: 3rem; margin-bottom: 20px; }
+    .success-title { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 300; color: var(--dark); margin-bottom: 12px; }
+    .success-msg { font-size: .95rem; color: var(--muted); line-height: 1.7; margin-bottom: 28px; }
+    .guest-name-display { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-style: italic; color: var(--wine); margin-bottom: 28px; }
+
+    /* QR POR PESSOA */
+    .qr-cards-wrap { display: flex; flex-direction: column; gap: 20px; align-items: center; }
+    .qr-person-card { background: var(--cream); border: 1px solid rgba(201,168,76,.25); padding: 24px; width: 100%; max-width: 280px; text-align: center; }
+    .qr-person-name { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-style: italic; color: var(--dark); margin-bottom: 4px; }
+    .qr-person-role { font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .qr-canvas-wrap { margin: 0 auto 14px; }
+    .download-btn {
+      display: inline-block; padding: 8px 20px; border: 1px solid var(--dark);
+      background: transparent; color: var(--dark); font-family: 'Jost', sans-serif;
+      font-size: .68rem; font-weight: 500; letter-spacing: .15em; text-transform: uppercase;
+      cursor: pointer; transition: background .3s, color .3s;
+    }
+    .download-btn:hover { background: var(--dark); color: var(--cream); }
+
+    /* FOOTER */
+    footer { text-align: center; padding: 40px 24px; font-size: .75rem; letter-spacing: .1em; color: var(--muted); border-top: 1px solid rgba(201,168,76,.15); position: relative; z-index: 1; }
+
+    /* ADMIN */
+    #admin-section {
+      display: none; position: fixed; inset: 0;
+      background: rgba(26,18,8,.88); backdrop-filter: blur(6px);
+      z-index: 100; overflow-y: auto; padding: 32px 16px;
+    }
+    #admin-section.visible { display: block; }
+    .admin-card { background: var(--cream); max-width: 1100px; margin: 0 auto; padding: 48px; }
+    .admin-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px; flex-wrap: wrap; gap: 16px; }
+    .admin-title { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 300; color: var(--dark); }
+    .close-admin { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--muted); line-height: 1; }
+    .close-admin:hover { color: var(--dark); }
+
+    /* TABS */
+    .admin-tabs { display: flex; gap: 0; margin-bottom: 32px; border-bottom: 2px solid rgba(201,168,76,.2); }
+    .admin-tab {
+      padding: 12px 24px; background: none; border: none; font-family: 'Jost', sans-serif;
+      font-size: .72rem; font-weight: 500; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+      margin-bottom: -2px; transition: color .2s, border-color .2s;
+    }
+    .admin-tab.active { color: var(--dark); border-bottom-color: var(--gold); }
+    .admin-tab:hover:not(.active) { color: var(--text); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* STATS */
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 16px; margin-bottom: 36px; }
+    .stat-box { background: #fff; border: 1px solid rgba(201,168,76,.2); padding: 20px; text-align: center; }
+    .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; font-weight: 300; color: var(--dark); line-height: 1; }
+    .stat-label { font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+
+    /* TABLE */
+    .table-wrap { overflow-x: auto; }
+    .guests-table { width: 100%; border-collapse: collapse; font-size: .82rem; min-width: 820px; }
+    .guests-table th { text-align: left; font-size: .6rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); padding: 8px 12px; border-bottom: 1px solid rgba(201,168,76,.25); white-space: nowrap; }
+    .guests-table td { padding: 12px; border-bottom: 1px solid rgba(0,0,0,.05); color: var(--text); }
+    .guests-table tr:hover td { background: rgba(201,168,76,.05); }
+
+    .badge { display: inline-block; padding: 2px 10px; font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; border-radius: 20px; }
+    .badge-yes    { background: rgba(72,130,80,.15); color: #2e6635; }
+    .badge-no     { background: rgba(180,40,40,.12); color: #8b2020; }
+    .badge-checkin { background: rgba(201,168,76,.2); color: #7a5c10; }
+
+    .btn-checkin { padding: 5px 12px; background: var(--dark); color: var(--cream); border: none; font-family: 'Jost', sans-serif; font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; transition: background .2s; }
+    .btn-checkin:hover { background: var(--green); }
+
+    .export-btn, .action-btn {
+      margin-top: 20px; margin-right: 12px; padding: 12px 28px;
+      background: var(--dark); color: var(--cream); border: none;
+      font-family: 'Jost', sans-serif; font-size: .72rem; font-weight: 500;
+      letter-spacing: .2em; text-transform: uppercase; cursor: pointer; transition: background .2s;
+    }
+    .export-btn:hover { background: var(--wine); }
+    .action-btn { background: transparent; color: var(--dark); border: 1px solid var(--dark); }
+    .action-btn:hover { background: var(--dark); color: var(--cream); }
+
+    /* LOGIN */
+    .admin-login-wrap { text-align: center; max-width: 360px; margin: 0 auto; padding: 40px 0; }
+    .admin-login-wrap input { width: 100%; background: var(--cream); border: 1px solid rgba(201,168,76,.4); padding: 14px 16px; font-family: 'Jost', sans-serif; font-size: .95rem; color: var(--dark); outline: none; margin: 16px 0; }
+    .admin-login-wrap button { width: 100%; padding: 14px; background: var(--dark); color: var(--cream); border: none; font-family: 'Jost', sans-serif; font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; }
+    .admin-err { font-size: .8rem; color: #a33; margin-top: 8px; }
+
+    /* SCANNER */
+    .scanner-wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+    #qr-reader { width: 100%; max-width: 420px; border: 2px solid rgba(201,168,76,.4); background: #000; overflow: hidden; }
+    .scan-result-box { width: 100%; max-width: 420px; padding: 24px; text-align: center; border: 1px solid rgba(201,168,76,.25); background: #fff; min-height: 90px; }
+    .scan-result-box.success-scan { border-color: rgba(72,130,80,.5); background: rgba(72,130,80,.06); }
+    .scan-result-box.error-scan   { border-color: rgba(180,40,40,.4); background: rgba(180,40,40,.05); }
+    .scan-result-box.already-scan { border-color: rgba(201,168,76,.6); background: rgba(201,168,76,.08); }
+    .scan-status-icon { font-size: 2.4rem; margin-bottom: 10px; }
+    .scan-name { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-style: italic; color: var(--dark); margin-bottom: 6px; }
+    .scan-detail { font-size: .85rem; color: var(--muted); line-height: 1.6; }
+    .scanner-btn { padding: 14px 36px; background: var(--dark); color: var(--cream); border: none; font-family: 'Jost', sans-serif; font-size: .78rem; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; transition: background .2s; }
+    .scanner-btn:hover { background: var(--wine); }
+    .scanner-btn.stop { background: #8b2020; }
+    .scanner-btn.stop:hover { background: #6b1010; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .form-wrap { padding: 28px 20px; }
+      .field-row { grid-template-columns: 1fr; }
+      .admin-card { padding: 20px 14px; }
+      .success-card { padding: 32px 18px; }
+      .child-row { grid-template-columns: 1fr 90px 36px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <p class="ornament">✦ Você está convidado ✦</p>
+  <h1 class="hero-title">15 anos <em>Samira</em><br>Uma noite inesquecível</h1>
+  <div class="divider">
+    <div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div>
+  </div>
+  <div class="hero-details">
+    <p><span class="highlight">Trip Teen</span></p>
+    <p>Sábado, 21 de Junho de 2025</p>
+    <p>19h30 — Jantar &amp; Celebração</p>
+  </div>
+  <a href="#rsvp" class="cta-btn">Confirmar Presença</a>
+</div>
+
+<!-- INFO -->
+<section id="info">
+  <p class="section-label">O Evento</p>
+  <h2 class="section-title">Detalhes da<br><em style="font-family:'Cormorant Garamond',serif;font-style:italic;">Celebração</em></h2>
+  <div class="info-grid">
+    <div class="info-card"><div class="icon">📅</div><div class="label">Data</div><div class="value">Sábado<br>21 de Junho, 2025</div></div>
+    <div class="info-card"><div class="icon">⏰</div><div class="label">Horário</div><div class="value">Recepção às 19h<br>Jantar às 20h</div></div>
+    <div class="info-card"><div class="icon">📍</div><div class="label">Local</div><div class="value">Buffet Elegance<br>Rua das Flores, 123</div></div>
+    <div class="info-card"><div class="icon">👗</div><div class="label">Traje</div><div class="value">Esporte Fino<br>ou Social</div></div>
+  </div>
+</section>
+
+<!-- RSVP FORM -->
+<section id="rsvp">
+  <p class="section-label">Confirmação</p>
+  <h2 class="section-title">Confirme sua<br><em style="font-family:'Cormorant Garamond',serif;font-style:italic;">Presença</em></h2>
+  <div class="form-wrap">
+    <div class="field">
+      <label>Nome Completo *</label>
+      <input type="text" id="nome" placeholder="Seu nome completo" />
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>E-mail *</label>
+        <input type="email" id="email" placeholder="seu@email.com" />
+      </div>
+      <div class="field">
+        <label>Telefone / WhatsApp</label>
+        <input type="tel" id="telefone" placeholder="(00) 00000-0000" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Você irá comparecer? *</label>
+      <div class="radio-group">
+        <label class="radio-option">
+          <input type="radio" name="presenca" value="sim" id="r-sim" />
+          <span>✓ Sim, estarei presente</span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="presenca" value="nao" id="r-nao" />
+          <span>✗ Não poderei comparecer</span>
+        </label>
+      </div>
+    </div>
+
+    <div id="field-extras" style="display:none;">
+      <div class="field">
+        <label>Acompanhantes Adultos</label>
+        <select id="acompanhantes">
+          <option value="0">Somente eu</option>
+          <option value="1">1 acompanhante</option>
+          <option value="2">2 acompanhantes</option>
+          <option value="3">3 acompanhantes</option>
+          <option value="4">4 acompanhantes</option>
+          <option value="5">5 acompanhantes</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Crianças que irão comparecer</label>
+        <div class="children-list" id="children-list"></div>
+        <button type="button" class="btn-add-child" onclick="addChild()">+ Adicionar criança</button>
+        <p style="font-size:.72rem;color:var(--muted);margin-top:8px;">Cada criança receberá um QR Code individual.</p>
+      </div>
+
+      <div class="field">
+        <label>Restrição Alimentar</label>
+        <input type="text" id="restricao" placeholder="Ex: vegetariano, sem glúten, alergias..." />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Mensagem (opcional)</label>
+      <textarea id="mensagem" placeholder="Deixe uma mensagem para os anfitriões..."></textarea>
+    </div>
+    <div id="form-error" style="color:#a33;font-size:.85rem;margin-bottom:16px;display:none;"></div>
+    <button class="submit-btn" onclick="submitRSVP()">Confirmar Presença →</button>
+  </div>
+</section>
+
+<!-- SUCCESS -->
+<section id="success-section">
+  <div class="success-card">
+    <div class="success-icon">🥂</div>
+    <h2 class="success-title">Confirmado!</h2>
+    <div class="guest-name-display" id="success-name">—</div>
+    <p class="success-msg" id="success-msg">
+      Presença confirmada com sucesso.<br>
+      Cada pessoa possui um QR Code individual para a entrada.
+    </p>
+    <div id="qr-cards-area" class="qr-cards-wrap"></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 Buffet Elegance &nbsp;·&nbsp; <span style="color:var(--gold);">✦</span> &nbsp;·&nbsp; Todos os direitos reservados</p>
+  <p style="margin-top:8px;">
+    <a href="#" onclick="openAdmin()" style="color:var(--muted);text-decoration:none;font-size:.65rem;letter-spacing:.15em;">ÁREA ADMINISTRATIVA</a>
+  </p>
+</footer>
+
+<!-- ADMIN PANEL -->
+<div id="admin-section">
+  <div class="admin-card">
+
+    <!-- LOGIN -->
+    <div id="admin-login">
+      <div style="text-align:right;margin-bottom:12px;"><button class="close-admin" onclick="closeAdmin()">✕</button></div>
+      <div class="admin-login-wrap">
+        <h2 class="admin-title" style="margin-bottom:8px;">Área Admin</h2>
+        <p style="font-size:.85rem;color:var(--muted);">Digite a senha para acessar</p>
+        <input type="password" id="admin-pass" placeholder="Senha" onkeydown="if(event.key==='Enter') loginAdmin()" />
+        <button onclick="loginAdmin()">Entrar</button>
+        <p class="admin-err" id="admin-err"></p>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="admin-dashboard" style="display:none;">
+      <div class="admin-header">
+        <h2 class="admin-title">Painel de Gestão</h2>
+        <button class="close-admin" onclick="closeAdmin()">✕</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="admin-tab active" onclick="switchTab('tab-lista',this)">📋 Convidados</button>
+        <button class="admin-tab" onclick="switchTab('tab-scanner',this)">📷 Check-in por QR</button>
+      </div>
+
+      <!-- TAB LISTA -->
+      <div id="tab-lista" class="tab-content active">
+        <div class="stats-row" id="stats-row"></div>
+        <div class="table-wrap">
+          <table class="guests-table">
+            <thead>
+              <tr>
+                <th>Nome</th><th>E-mail</th><th>Telefone</th>
+                <th>Presença</th><th>Adultos</th><th>Crianças</th>
+                <th>Restrição</th><th>Check-in</th><th>Registrado em</th>
+              </tr>
+            </thead>
+            <tbody id="guests-tbody"></tbody>
+          </table>
+        </div>
+        <button class="export-btn" onclick="exportCSV()">⬇ Exportar CSV</button>
+        <button class="action-btn" onclick="renderDashboard()">↺ Atualizar</button>
+      </div>
+
+      <!-- TAB SCANNER -->
+      <div id="tab-scanner" class="tab-content">
+        <div class="scanner-wrap">
+          <p style="font-size:.85rem;color:var(--muted);text-align:center;max-width:420px;line-height:1.6;">
+            Aponte a câmera para o QR Code do convidado.<br>
+            O check-in é realizado automaticamente na leitura.
+          </p>
+          <div id="qr-reader"></div>
+          <div id="scan-result-box" class="scan-result-box">
+            <p style="color:var(--muted);font-size:.88rem;">Aguardando leitura do QR Code...</p>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+            <button class="scanner-btn" id="btn-start-scan" onclick="startScanner()">▶ Iniciar Câmera</button>
+            <button class="scanner-btn stop" id="btn-stop-scan" onclick="stopScanner()" style="display:none;">■ Parar Câmera</button>
+          </div>
+          <p style="font-size:.72rem;color:var(--muted);text-align:center;">
+            Necessário permitir acesso à câmera no navegador. Funciona melhor no celular (câmera traseira).
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- SCRIPTS -->
+<script>
+/* CONFIG */
+const CONFIG = {
+  senhaAdmin: 'buffet2026',
+  nomeEvento: '15 Anos Samira'',
+  dataEvento: 'Sábado, 28/06/2026',
+  local:      'Rua das Flores, 123',
+  storageKey: 'rsvp_guests_buffet_v2'
+};
+
+/* STORAGE */
+function getGuests() {
+  try { return JSON.parse(localStorage.getItem(CONFIG.storageKey) || '[]'); } catch { return []; }
+}
+function saveGuests(list) {
+  localStorage.setItem(CONFIG.storageKey, JSON.stringify(list));
+}
+
+/* FORM: toggle extras */
+document.querySelectorAll('input[name="presenca"]').forEach(r => {
+  r.addEventListener('change', () => {
+    document.getElementById('field-extras').style.display = r.value === 'sim' ? '' : 'none';
+  });
+});
+
+/* CRIANÇAS */
+let childCount = 0;
+function addChild() {
+  childCount++;
+  const idx = childCount;
+  const row = document.createElement('div');
+  row.className = 'child-row';
+  row.id = `child-row-${idx}`;
+  row.innerHTML = `
+    <input type="text"   id="child-name-${idx}" placeholder="Nome da criança" />
+    <input type="number" id="child-age-${idx}"  placeholder="Idade" min="0" max="17" />
+    <button type="button" class="btn-remove-child" onclick="removeChild(${idx})">×</button>
+  `;
+  document.getElementById('children-list').appendChild(row);
+}
+function removeChild(idx) {
+  const el = document.getElementById(`child-row-${idx}`);
+  if (el) el.remove();
+}
+function getChildrenData() {
+  return Array.from(document.querySelectorAll('.child-row')).map(row => {
+    const idx  = row.id.replace('child-row-','');
+    const nome = (document.getElementById(`child-name-${idx}`)?.value || '').trim();
+    const idade = (document.getElementById(`child-age-${idx}`)?.value  || '').trim();
+    return nome ? { nome, idade } : null;
+  }).filter(Boolean);
+}
+
+/* SUBMIT */
+function submitRSVP() {
+  const nome      = document.getElementById('nome').value.trim();
+  const email     = document.getElementById('email').value.trim();
+  const telefone  = document.getElementById('telefone').value.trim();
+  const presenca  = document.querySelector('input[name="presenca"]:checked');
+  const acomp     = document.getElementById('acompanhantes').value;
+  const restricao = document.getElementById('restricao').value.trim();
+  const mensagem  = document.getElementById('mensagem').value.trim();
+  const errEl     = document.getElementById('form-error');
+
+  errEl.style.display = 'none';
+  if (!nome)   return showError('Por favor, informe seu nome completo.');
+  if (!email || !/^[^@]+@[^@]+\.[^@]+$/.test(email)) return showError('E-mail inválido.');
+  if (!presenca) return showError('Por favor, selecione se irá comparecer.');
+
+  const children = presenca.value === 'sim' ? getChildrenData() : [];
+  const baseId   = 'RSVP-' + Date.now().toString(36).toUpperCase();
+
+  // Gerar lista de pessoas (QR individual por pessoa)
+  const pessoas = [];
+  pessoas.push({ id: baseId + '-T', nome, tipo: 'titular' });
+  for (let i = 1; i <= parseInt(acomp); i++) {
+    pessoas.push({ id: baseId + `-A${i}`, nome: `Acomp. ${i} — ${nome}`, tipo: 'adulto' });
+  }
+  children.forEach((c, i) => {
+    pessoas.push({ id: baseId + `-C${i+1}`, nome: c.nome, tipo: 'crianca', idade: c.idade });
+  });
+
+  const guest = {
+    id: baseId,
+    nome, email, telefone,
+    presenca: presenca.value,
+    acompanhantes: presenca.value === 'sim' ? acomp : '0',
+    criancas: children,
+    pessoas,
+    restricao, mensagem,
+    checkin: false,
+    checkinEm: null,
+    data: new Date().toLocaleString('pt-BR')
+  };
+
+  const list = getGuests();
+  list.push(guest);
+  saveGuests(list);
+  showSuccess(guest);
+}
+
+function showError(msg) {
+  const el = document.getElementById('form-error');
+  el.textContent = msg; el.style.display = 'block';
+}
+
+/* SUCCESS + QR POR PESSOA */
+function showSuccess(guest) {
+  document.getElementById('rsvp').style.display = 'none';
+  const sec = document.getElementById('success-section');
+  sec.classList.add('visible');
+  sec.scrollIntoView({ behavior: 'smooth' });
+  document.getElementById('success-name').textContent = guest.nome;
+
+  if (guest.presenca === 'nao') {
+    document.getElementById('success-msg').innerHTML = 'Sua resposta foi registrada.<br>Sentiremos sua falta — esperamos vê-lo em breve!';
+    document.getElementById('qr-cards-area').style.display = 'none';
+    return;
+  }
+
+  const area = document.getElementById('qr-cards-area');
+  area.innerHTML = '';
+
+  guest.pessoas.forEach(pessoa => {
+    const card = document.createElement('div');
+    card.className = 'qr-person-card';
+    const roleLabel = pessoa.tipo === 'titular' ? 'Titular'
+                    : pessoa.tipo === 'crianca'  ? `Criança${pessoa.idade ? ' · ' + pessoa.idade + ' anos' : ''}`
+                    : 'Acompanhante';
+    const safeId = CSS.escape(pessoa.id);
+    card.innerHTML = `
+      <div class="qr-person-name">${pessoa.nome}</div>
+      <div class="qr-person-role">${roleLabel}</div>
+      <div class="qr-canvas-wrap" id="qr-${pessoa.id}"></div>
+      <button class="download-btn" onclick="downloadPersonQR('${pessoa.id}','${pessoa.nome.replace(/'/g,"\\'")}')">⬇ Salvar QR</button>
+    `;
+    area.appendChild(card);
+
+    const payload = JSON.stringify({
+      id:      pessoa.id,
+      grupoId: guest.id,
+      nome:    pessoa.nome,
+      tipo:    pessoa.tipo,
+      evento:  CONFIG.nomeEvento,
+      data:    CONFIG.dataEvento,
+      local:   CONFIG.local
+    });
+    setTimeout(() => {
+      new QRCode(document.getElementById(`qr-${pessoa.id}`), {
+        text: payload, width: 190, height: 190,
+        colorDark: '#1a1208', colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    }, 80);
+  });
+}
+
+function downloadPersonQR(personId, nome) {
+  const el = document.querySelector(`#qr-${personId} canvas`);
+  if (!el) return alert('QR ainda não gerado. Aguarde um instante.');
+  const link = document.createElement('a');
+  link.download = `ingresso-${nome.replace(/\s+/g,'-')}.png`;
+  link.href = el.toDataURL('image/png');
+  link.click();
+}
+
+/* ADMIN */
+function openAdmin() {
+  document.getElementById('admin-section').classList.add('visible');
+  document.getElementById('admin-login').style.display = '';
+  document.getElementById('admin-dashboard').style.display = 'none';
+  document.getElementById('admin-pass').value = '';
+  document.getElementById('admin-err').textContent = '';
+}
+function closeAdmin() {
+  stopScanner();
+  document.getElementById('admin-section').classList.remove('visible');
+}
+function loginAdmin() {
+  if (document.getElementById('admin-pass').value === CONFIG.senhaAdmin) {
+    document.getElementById('admin-login').style.display = 'none';
+    document.getElementById('admin-dashboard').style.display = '';
+    renderDashboard();
+  } else {
+    document.getElementById('admin-err').textContent = 'Senha incorreta.';
+  }
+}
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
+  if (tabId !== 'tab-scanner') stopScanner();
+}
+
+/* DASHBOARD */
+function renderDashboard() {
+  const guests      = getGuests();
+  const confirmados = guests.filter(g => g.presenca === 'sim');
+  const recusados   = guests.filter(g => g.presenca === 'nao');
+  const checkins    = guests.filter(g => g.checkin);
+  const totalAdultos  = confirmados.reduce((s,g) => s + 1 + parseInt(g.acompanhantes||0), 0);
+  const totalCriancas = confirmados.reduce((s,g) => s + (g.criancas||[]).length, 0);
+
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat-box"><div class="stat-num">${guests.length}</div><div class="stat-label">Respostas</div></div>
+    <div class="stat-box"><div class="stat-num">${confirmados.length}</div><div class="stat-label">Confirmados</div></div>
+    <div class="stat-box"><div class="stat-num">${recusados.length}</div><div class="stat-label">Recusados</div></div>
+    <div class="stat-box"><div class="stat-num">${totalAdultos}</div><div class="stat-label">Adultos</div></div>
+    <div class="stat-box"><div class="stat-num">${totalCriancas}</div><div class="stat-label">Crianças</div></div>
+    <div class="stat-box"><div class="stat-num">${checkins.length}</div><div class="stat-label">Check-ins</div></div>
+  `;
+
+  const tbody = document.getElementById('guests-tbody');
+  if (!guests.length) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--muted);">Nenhuma confirmação ainda.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = guests.map(g => {
+    const criStr = (g.criancas||[]).map(c => `${c.nome}${c.idade ? ' ('+c.idade+'a)':''}`).join(', ') || '—';
+    const checkinCell = g.checkin
+      ? `<span class="badge badge-checkin">✓ ${g.checkinEm||''}</span>`
+      : `<button class="btn-checkin" onclick="manualCheckin('${g.id}')">Fazer check-in</button>`;
+    return `<tr>
+      <td><strong>${g.nome}</strong></td>
+      <td>${g.email}</td>
+      <td>${g.telefone||'—'}</td>
+      <td><span class="badge badge-${g.presenca==='sim'?'yes':'no'}">${g.presenca==='sim'?'Confirmado':'Recusado'}</span></td>
+      <td>${g.presenca==='sim'?(1+parseInt(g.acompanhantes||0)):'—'}</td>
+      <td style="font-size:.78rem;max-width:160px">${g.presenca==='sim'?criStr:'—'}</td>
+      <td>${g.restricao||'—'}</td>
+      <td>${checkinCell}</td>
+      <td style="white-space:nowrap;font-size:.75rem">${g.data}</td>
+    </tr>`;
+  }).join('');
+}
+
+function manualCheckin(guestId) {
+  const list = getGuests();
+  const idx  = list.findIndex(g => g.id === guestId);
+  if (idx < 0) return;
+  list[idx].checkin   = true;
+  list[idx].checkinEm = new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  saveGuests(list);
+  renderDashboard();
+}
+
+/* EXPORT CSV */
+function exportCSV() {
+  const guests = getGuests();
+  if (!guests.length) return alert('Nenhum dado para exportar.');
+  const header = 'Nome,Email,Telefone,Presença,Adultos,Crianças,Restrição,Check-in,Hora Check-in,Registrado em\n';
+  const rows = guests.map(g => {
+    const criStr = (g.criancas||[]).map(c=>`${c.nome}${c.idade?' '+c.idade+'a':''}`).join(' | ');
+    return [
+      g.nome, g.email, g.telefone, g.presenca,
+      g.presenca==='sim' ? 1+parseInt(g.acompanhantes||0) : 0,
+      criStr, g.restricao,
+      g.checkin ? 'Sim' : 'Não',
+      g.checkinEm || '',
+      g.data
+    ].map(v=>`"${(v||'').toString().replace(/"/g,'""')}"`).join(',');
+  }).join('\n');
+  const blob = new Blob(['\uFEFF'+header+rows], {type:'text/csv;charset=utf-8'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href=url; a.download='rsvp-buffet.csv'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* QR SCANNER */
+let html5QrCode = null;
+let scanCooldown = false;
+
+function startScanner() {
+  document.getElementById('btn-start-scan').style.display = 'none';
+  document.getElementById('btn-stop-scan').style.display  = '';
+  showScanResult('waiting', '', '', 'Câmera iniciando...');
+
+  html5QrCode = new Html5Qrcode('qr-reader');
+  html5QrCode.start(
+    { facingMode: 'environment' },
+    { fps: 10, qrbox: { width: 260, height: 260 } },
+    onQRScan,
+    () => {}
+  ).then(() => {
+    showScanResult('waiting', '📷', '', 'Aponte para o QR Code do convidado.');
+  }).catch(() => {
+    showScanResult('error', '❌', 'Câmera indisponível', 'Verifique as permissões do navegador e recarregue a página.');
+    stopScanner();
+  });
+}
+
+function stopScanner() {
+  if (html5QrCode) {
+    html5QrCode.stop().catch(()=>{});
+    html5QrCode.clear();
+    html5QrCode = null;
+  }
+  document.getElementById('btn-start-scan').style.display = '';
+  document.getElementById('btn-stop-scan').style.display  = 'none';
+}
+
+function onQRScan(decodedText) {
+  if (scanCooldown) return;
+  scanCooldown = true;
+  setTimeout(() => { scanCooldown = false; }, 3500);
+
+  let payload;
+  try { payload = JSON.parse(decodedText); }
+  catch {
+    showScanResult('error', '⚠️', 'QR inválido', 'Este QR Code não pertence a este evento.');
+    return;
+  }
+
+  if (!payload.grupoId && !payload.id) {
+    showScanResult('error', '⚠️', 'Formato desconhecido', 'Código não reconhecido.');
+    return;
+  }
+
+  const guests = getGuests();
+  // grupoId é o ID do grupo; para titular, id === grupoId
+  const grupoId = payload.grupoId || payload.id;
+  const guest   = guests.find(g => g.id === grupoId);
+
+  if (!guest) {
+    showScanResult('error', '❌', 'Não encontrado', 'Este QR Code não consta na lista de convidados.');
+    return;
+  }
+
+  if (guest.presenca !== 'sim') {
+    showScanResult('error', '🚫', guest.nome, 'Convidado não confirmou presença.');
+    return;
+  }
+
+  if (guest.checkin) {
+    showScanResult('already', '⚠️', guest.nome,
+      `Check-in já realizado${guest.checkinEm ? ' às ' + guest.checkinEm : ''}.`);
+    return;
+  }
+
+  // Fazer check-in
+  const idx = guests.findIndex(g => g.id === guest.id);
+  guests[idx].checkin   = true;
+  guests[idx].checkinEm = new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  saveGuests(guests);
+
+  const adultos  = 1 + parseInt(guest.acompanhantes||0);
+  const criancas = (guest.criancas||[]).length;
+  const quem     = payload.tipo === 'crianca'  ? `Criança${payload.nome ? ' — ' + payload.nome : ''}`
+                 : payload.tipo === 'adulto'    ? `Acompanhante — ${payload.nome}`
+                 : 'Titular';
+  const detalhe  = `${adultos} adulto${adultos!==1?'s':''}`
+    + (criancas ? ` + ${criancas} criança${criancas!==1?'s':''}` : '')
+    + ` · ${quem}`;
+
+  showScanResult('success', '✅', guest.nome, detalhe);
+  renderDashboard();
+}
+
+function showScanResult(type, icon, title, detail) {
+  const box = document.getElementById('scan-result-box');
+  const cls = type==='success' ? 'success-scan' : type==='already' ? 'already-scan' : type==='error' ? 'error-scan' : '';
+  box.className = 'scan-result-box' + (cls ? ' '+cls : '');
+  box.innerHTML = icon
+    ? `<div class="scan-status-icon">${icon}</div>${title?`<div class="scan-name">${title}</div>`:''}${detail?`<div class="scan-detail">${detail}</div>`:''}`
+    : `<p style="color:var(--muted);font-size:.88rem;">${detail}</p>`;
+}
+</script>
+</body>
+</html>
